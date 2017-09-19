@@ -1,2 +1,2 @@
-# How to use ska engine : create your pong game !
+# How to use ska engine : your pong game !
 (W.I.P. ...)

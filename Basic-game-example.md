@@ -38,15 +38,11 @@ The current implementation of the Game class is here :
 		return wgc;
 	}
 
-	void Game::init() {
-		/* Configure inputs types */
-		addInputContext<KeyboardInputPongContext>(ska::EnumContextManager::CONTEXT_MAP);
-		addInputContext<ska::KeyboardInputGUIContext>(ska::EnumContextManager::CONTEXT_GUI);
-
-		ska::GUI::MENU_DEFAULT_THEME_PATH = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Menu" FILE_SEPARATOR "start_screen_theme" FILE_SEPARATOR;
-		ska::SDLFont::DEFAULT_FONT_FILE = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Fonts" FILE_SEPARATOR "FiraSans-Medium.ttf";
-		navigateToState<StateScreenTitle>();
-	}
+I'll start by explaining the definition of `std::unique_ptr<ska::GameApp> ska::GameApp::get()`.
+Ska engine embeds its own main function, meaning that we do not manage application lifetime.
+By doing this, we force the user to define a special function that returns a pointer of GameApp instance.
+The GameApp instance is obviously subclassed by a user class, because GameApp is abstract.
+This is why we create a unique_ptr of our Game class that will be returned.
 
 	int Game::onTerminate(ska::TerminateProcessException& tpe) {
 		SKA_LOG_MESSAGE(tpe.what());
@@ -58,4 +54,6 @@ The current implementation of the Game class is here :
 		std::cerr << e.what() << std::endl;
 		return 0;
 	}
-I'll state by explaining the definition of `std::unique_ptr<ska::GameApp> ska::GameApp::get()`.
+
+Those lines define a way to react to 2 types of exceptions that can occur in the engine : a one thrown when we want to quit, another one when we have an error.
+

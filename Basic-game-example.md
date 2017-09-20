@@ -18,7 +18,8 @@ As you can see, we redefine a custom GameCore with every template classes specif
 We will not describe every template class used here, but be aware that those are "basics" classes defined in the engine (ska::EntityManager, ska::ExtensibleGameEventDispatcher<>, ska::VectorDrawableContainer and ska::SoundRenderer).
 Then, we override virtual members needed by the GameApp.
 
-The current implementation of the Game class is here :
+The current implementation of the Game class is here
+
 	std::unique_ptr<ska::GameApp> ska::GameApp::get() {
 		auto wgc = std::make_unique<Game>();
 		wgc->init();

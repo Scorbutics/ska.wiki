@@ -1,13 +1,6 @@
 # How to use ska engine : your pong game !
 
 ## First step : sub class GameApp (or GameCore)
-	#pragma once
-	#include "Core/GameCore.h"
-	#include "ECS/EntityManager.h"
-	#include "Draw/VectorDrawableContainer.h"
-	#include "Audio/SoundRenderer.h"
-	#include "Data/Events/ExtensibleGameEventDispatcher.h"
-
 	using GameBase = ska::GameCore<ska::EntityManager, ska::ExtensibleGameEventDispatcher<>, ska::VectorDrawableContainer, ska::SoundRenderer>;
 	class Game : 
 		public GameBase {
@@ -26,12 +19,6 @@ We will not describe every template class used here, but be aware that those are
 Then, we override virtual members needed by the GameApp.
 
 The current implementation of the Game class is here :
-	#include "Game.h"
-	#include "Inputs/KeyboardInputGUIContext.h"
-	#include "StateScreenTitle.h"
-	#include "Draw/SDLFont.h"
-	#include "KeyboardInputPongContext.h"
-
 	std::unique_ptr<ska::GameApp> ska::GameApp::get() {
 		auto wgc = std::make_unique<Game>();
 		wgc->init();

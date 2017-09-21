@@ -15,7 +15,7 @@
 		int onException(ska::GenericException & e) override;
 	};
 As you can see, we redefine a custom GameCore with every template classes specified.
-We will not describe every template class used here, but be aware that those are "basics" classes defined in the engine (ska::EntityManager, ska::ExtensibleGameEventDispatcher<>, ska::VectorDrawableContainer and ska::SoundRenderer).
+I will not describe every template class used here, but be aware that those are "basics" classes defined in the engine (ska::EntityManager, ska::ExtensibleGameEventDispatcher<>, ska::VectorDrawableContainer and ska::SoundRenderer).
 Then, we override virtual members needed by the GameApp.
 
 The current implementation of the Game class is here
@@ -44,4 +44,24 @@ This is why we create a unique_ptr of our Game class that will be returned.
 	}
 
 Those lines define a way to react to 2 types of exceptions that can occur in the engine : a one thrown when we want to quit, another one when we have an error.
+Here, we just want to log when something weird happens. I won't explain here the "SKA_LOG_MESSAGE" in details, just keep in mind that it's a way to log without production code overhead, meaning that it's based on the fact you compile on "Debug" or "Release". When compiling for production code, you compile a "Release" build, meaning that you won't log the TeminateProcessException message.
+
+Then, there is the init piece of code : 
+	void Game::init() {
+		/* Configure inputs types */
+		addInputContext<KeyboardInputPongContext>(ska::EnumContextManager::CONTEXT_MAP);
+		addInputContext<ska::KeyboardInputGUIContext>(ska::EnumContextManager::CONTEXT_GUI);
+
+		ska::GUI::MENU_DEFAULT_THEME_PATH = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Menu" FILE_SEPARATOR "start_screen_theme" FILE_SEPARATOR;
+		ska::SDLFont::DEFAULT_FONT_FILE = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Fonts" FILE_SEPARATOR "FiraSans-Medium.ttf";
+		navigateToState<StateScreenTitle>();
+	}
+
+Wow, a lot of new code here ! 
+Let's get it step by step. First, the two "addInputContext". The use of this is setting the way we query input.
+Here, we can notice that we'll use Keyboard (and mouse) as input method and we define two ways to query it : first, the context "MAP" which is used when we are in the main state of the game (when we play) and the GUI context, used to manage the clicks on buttons, windows, etc....
+
+The next two lines are less interesting but here in order to personnalize paths were we store some default configurations.
+
+Then, the first step into our game : how we go to StateScreenTitle.
 

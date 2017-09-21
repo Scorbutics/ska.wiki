@@ -47,6 +47,7 @@ Those lines define a way to react to 2 types of exceptions that can occur in the
 Here, we just want to log when something weird happens. I won't explain here the "SKA_LOG_MESSAGE" in details, just keep in mind that it's a way to log without production code overhead, meaning that it's based on the fact you compile on "Debug" or "Release". When compiling for production code, you compile a "Release" build, meaning that you won't log the TeminateProcessException message.
 
 Then, there is the init piece of code : 
+
 	void Game::init() {
 		/* Configure inputs types */
 		addInputContext<KeyboardInputPongContext>(ska::EnumContextManager::CONTEXT_MAP);

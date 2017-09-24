@@ -225,4 +225,26 @@ That's all for our screen title.
 
 ## Third step : the game, finally !
 
-TODO
+Here is the header of the StatePongGame : 
+
+	class StatePongGame :
+		public ska::StateBase<ska::EntityManager, ska::ExtensibleGameEventDispatcher<>> {
+	public:
+		StatePongGame(StateData& data, ska::StateHolder& sh, unsigned int windowWidth, unsigned int windowHeight);
+		virtual void onEventUpdate(unsigned int ellapsedTime) override;
+		virtual ~StatePongGame() = default;
+
+	private:
+		ska::CameraSystem* m_cameraSystem;
+		ska::ExtensibleGameEventDispatcher<>& m_eventDispatcher;
+		ska::EntityManager& m_entityManager;
+
+		ska::EntityCollisionResponse m_entityCollision;
+		ska::EntityId m_ball;
+		std::unique_ptr<PongBallGoalCollisionResponse> m_scoreMaker;
+		AI m_ai;
+		ska::EntityId m_enemyBar;
+	};
+
+There are no new things to explain here, except the field members part.
+* The CameraSystem is the place where we draw things related with absolute game coordinates.

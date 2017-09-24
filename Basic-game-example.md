@@ -112,4 +112,108 @@ On really simple games, you can do everything without any state, but it quickly 
 
 Now that we have a nice way to start our game, let's make a screen title : the StateScreenTitle.
 
+	class StateScreenTitle :
+		public ska::StateBase<ska::EntityManager, ska::ExtensibleGameEventDispatcher<>>,
+		public ska::SubObserver<ska::GameEvent> {
+	public:
+		StateScreenTitle(StateData& data, ska::StateHolder& sh);
+		virtual void onGraphicUpdate(unsigned int, ska::DrawableContainer&) override;
+		virtual void onEventUpdate(unsigned int) override;
+		virtual ~StateScreenTitle() = default;
 
+	private:
+		bool onGameEvent(ska::GameEvent& ge) const;
+
+		ska::GUI m_gui;
+		ska::DynamicWindowIG<>* m_pressStartWindow;
+		ska::Image* m_backgroundImage;
+	};
+
+(I spare you the include and forward declaration part, which is quite big)
+
+First, we inherit from ska::StateBase<ska::EntityManager, ska::ExtensibleGameEventDispatcher<>>, the 2 type parameters correspond to the ones we set in the ska::GameCore part (at the beginning of this tutorial).
+
+We then inherits from a ska::SubObserver<ska::GameEvent>, which is a class that implements an Observer (see Observer pattern on the web). Why do we need to listen to this event ? To handle window resizes.
+If we want to have an adaptative screen title, an easy way to do it is by being notified when the window size changes.
+
+The constructor is pretty generic, StateData and StateHolder are mandatory parameters for every game state.
+
+Then come graphics and events listeners overriden function members, that allows you to introduce refresh and graphic update algorithm for special classes.
+Here, we use these listeners to update graphics and events of the ska::GUI class.
+
+Before looking to the implementation, here are the variable members we need : 
+
+		ska::GUI m_gui;
+		ska::DynamicWindowIG<>* m_pressStartWindow;
+		ska::Image* m_backgroundImage;
+
+We need the ska::GUI. So we have "m_gui". We need a button "Play", so we have a "m_pressStartWindow" corresponding to the button. We want a background image to make our screen title wonderful looking ! so we have a "m_backgroundImage".
+That's all !
+
+Now let's jump to the implementation of the class : 
+
+	void StateScreenTitle::onGraphicUpdate(unsigned int, ska::DrawableContainer& container) {
+		container.addHead(m_gui);
+	}
+
+	void StateScreenTitle::onEventUpdate(unsigned int ellapsedTime) {
+		m_gui.refresh(ellapsedTime);
+	}
+
+What we do here is easy to understand : we put the GUI layer into the drawable container, which makes the display of the GUI. Then there is the event part, to refresh the GUI with the previous ellapsedTime transfered.
+
+	bool StateScreenTitle::onGameEvent(ska::GameEvent & ge) const{
+		ska::Point<int> newPos(ge.windowWidth / 2 - m_pressStartWindow->getBox().w / 2, ge.windowHeight - m_pressStartWindow->getBox().h * 1.5);
+		m_pressStartWindow->move(newPos);
+		m_backgroundImage->setWidth(ge.windowWidth);
+		m_backgroundImage->setHeight(ge.windowHeight);
+		return true;
+	}
+
+This is what we do when we receive the game event : basically take the new window height and width, resizing the background image and centering the "Play" button on the screen.
+
+Now, the complicated part : how to start the game by clicking on "Play" !
+
+Everything is in the state constructor : 
+
+	const std::string& screenTitleTheme = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Menu" FILE_SEPARATOR "start_screen_theme" FILE_SEPARATOR;
+
+	StateScreenTitle::StateScreenTitle(StateData & data, ska::StateHolder & sh):
+		StateBase(data.m_entityManager, data.m_eventDispatcher, sh),
+		SubObserver(std::bind(&StateScreenTitle::onGameEvent, this, std::placeholders::_1), static_cast<ska::Observable<ska::GameEvent>&>(data.m_eventDispatcher)),
+		m_gui(data.m_eventDispatcher),
+		m_pressStartWindow(nullptr) {
+
+		auto& backgroundImageWindow = m_gui.addWindow<ska::WindowIG<>>("backgroundImageWindow", ska::Rectangle{ 0,0,0,0 }, "");
+		m_backgroundImage = &backgroundImageWindow.addWidget<ska::Image>(screenTitleTheme + "background.png", ska::Point<int>(), false, nullptr);
+
+		m_pressStartWindow = &m_gui.addWindow<ska::DynamicWindowIG<>>("screenTitleWindow", ska::Rectangle{ 0, 0, 390, 50 }, screenTitleTheme + "menu");
+		ska::Point<int> buttonPos(3, 1);
+		m_pressStartWindow->addWidget<ska::Button>(buttonPos, screenTitleTheme + "button", nullptr, [&](ska::Widget *, ska::ClickEvent& ce) {
+			if (ce.getState() == ska::MOUSE_RELEASE) {
+				makeNextState<StatePongGame>(m_backgroundImage->getBox().w, m_backgroundImage->getBox().h);
+			}
+		});
+		m_pressStartWindow->addWidget<ska::Label>("Play game", 36, ska::Point<int>(buttonPos.x + 120, buttonPos.y + 10)).setFontColor(255, 255, 255, 255);
+	}
+
+I won't describe here the details in the initializer list of the constructor, because it's basically just calls to member class constructors. The only complicated one is the one of the SubObserver, because we link the "onGameEvent" function member to the SubObserver with std::bind.
+
+Then we use our built-in GUI ! By using the GUI of the ska engine, we first need to setup a window were we'll store buttons. Here, we even create 2 windows : one for the background image and one for the Play button.
+
+Now we can add the background image, which is a ska::Image, a kind of ska::Widget : 
+`m_backgroundImage = &backgroundImageWindow.addWidget<ska::Image>(screenTitleTheme + "background.png", ska::Point<int>(), false, nullptr);`
+As you can see, the widget is added on the window, and we write the type of the widget to instantiate it (ska::Image here). All the parameters are the ones of the constructor of ska::Image here.
+
+		m_pressStartWindow = &m_gui.addWindow<ska::DynamicWindowIG<>>("screenTitleWindow", ska::Rectangle{ 0, 0, 390, 50 }, screenTitleTheme + "menu");
+		ska::Point<int> buttonPos(3, 1);
+
+The next line is the most interesting one : 
+
+		m_pressStartWindow->addWidget<ska::Button>(buttonPos, screenTitleTheme + "button", nullptr, [&](ska::Widget *, ska::ClickEvent& ce) {
+			if (ce.getState() == ska::MOUSE_RELEASE) {
+				makeNextState<StatePongGame>(m_backgroundImage->getBox().w, m_backgroundImage->getBox().h);
+			}
+		});
+
+We add a ska::Button widget that takes as argument several things, as a position and a look from a graphic theme, but also a click handler ! 

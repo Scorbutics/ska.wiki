@@ -61,7 +61,39 @@ Then, there is the init piece of code :
 Wow, a lot of new code here ! 
 Let's get it step by step. First, the two "addInputContext". The use of this is setting the way we query input.
 Here, we can notice that we'll use Keyboard (and mouse) as input method and we define two ways to query it : first, the Pong context which is used when we are in the main state of the game (when we play) and the GUI context, used to manage the clicks on buttons, windows, etc....
-The GUI context is embedded with the engine. The "KeyboardInputPongContext" is a special
+The GUI context is embedded with the engine. The "KeyboardInputPongContext" is a special input context created to suit the game needs. 
+Let's see the details and explain it step by step : 
+
+	#pragma once
+	#include "Inputs/KeyboardInputContext.h"
+
+	class KeyboardInputPongContext : public ska::KeyboardInputContext {
+	public:
+		explicit KeyboardInputPongContext(ska::RawInputListener& ril);
+		virtual ~KeyboardInputPongContext() = default;
+
+	protected:
+		virtual void buildCodeMap(std::unordered_map<int, ska::InputAction>& codeMap, std::unordered_map<int, ska::InputToggle>& toggles) override;
+	};
+
+As you can see, it's just a specialization of ska::KeyboardInputContext, but we redefine the code map. Why ? because in a pong game, you have only 2 controls : move the bar up, move the bar down. 
+That's why we have this implementation : 
+
+	#include <SDL.h>
+	#include "Inputs/RawInputListener.h"
+	#include "KeyboardInputPongContext.h"
+
+
+	KeyboardInputPongContext::KeyboardInputPongContext(ska::RawInputListener& ril) : 
+		KeyboardInputContext(ril) {
+	}
+
+	void KeyboardInputPongContext::buildCodeMap(std::unordered_map<int, ska::InputAction>& codeMap, std::unordered_map<int, ska::InputToggle>& toggles) {
+		toggles[SDL_SCANCODE_W] = ska::MoveUp;
+		toggles[SDL_SCANCODE_S] = ska::MoveDown;
+	}
+
+
 
 The next two lines are less interesting but here in order to personnalize paths were we store some default configurations.
 

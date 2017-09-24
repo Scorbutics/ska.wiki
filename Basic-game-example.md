@@ -247,4 +247,11 @@ Here is the header of the StatePongGame :
 	};
 
 There are no new things to explain here, except the field members part.
-* The CameraSystem is the place where we draw things related with absolute game coordinates.
+* The CameraSystem is used to draw things repositionned with absolute game coordinates.
+* Next come the event dispatcher of our game and the entity manager (we need them to create entities, from the ska entity component system).
+* Then there is a basic way to react to collisions between 2 entities : the ska::EntityCollisionResponse.
+* The ball entity. As you can guess, this is just the pong ball...
+* Special rules are managed here ! We'll define a reaction to ball / left and right borders by implementing the class "PongBallGoalCollisionResponse" (sweet name isn't it ?).
+* Then the enemy bar ai is defined (also a custom class).
+* And the enemy bar entity.
+

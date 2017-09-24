@@ -107,3 +107,9 @@ Then, the first step into our game : how we go to StateScreenTitle :
 This simple line is the common way to instantiate a (first !) game state and go for it. Until this line, the user doesn't see anything (or only the window, depending on what you do in the Game class).
 
 On really simple games, you can do everything without any state, but it quickly becomes unmanageable. Splitting your game in several states is a good practice to write better code (and respect the open closed principle).
+
+## Second step : a game state to display a screen title
+
+Now that we have a nice way to start our game, let's make a screen title : the StateScreenTitle.
+
+

@@ -217,3 +217,12 @@ The next line is the most interesting one :
 		});
 
 We add a ska::Button widget that takes as argument several things, as a position and a look from a graphic theme, but also a click handler ! 
+The last parameter is in fact a lambda function. It is like a function pointer, it's stored somewhere to be executed later. Here, we trigger this function when the button is clicked.
+
+A click occurs in 2 differents phases, the first one is the click press. The second one is the release. Here, we only make an action when the event is a release, and the action is to switch to a new game state, the "StatePongGame", with 2 parameters which are the width and height of the current window.
+
+That's all for our screen title.
+
+## Third step : the game, finally !
+
+TODO

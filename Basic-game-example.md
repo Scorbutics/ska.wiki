@@ -93,9 +93,17 @@ That's why we have this implementation :
 		toggles[SDL_SCANCODE_S] = ska::MoveDown;
 	}
 
+Now let's go back to the Game class : 
 
+	ska::GUI::MENU_DEFAULT_THEME_PATH = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Menu" FILE_SEPARATOR "start_screen_theme" FILE_SEPARATOR;
+	ska::SDLFont::DEFAULT_FONT_FILE = "." FILE_SEPARATOR "Resources" FILE_SEPARATOR "Fonts" FILE_SEPARATOR "FiraSans-Medium.ttf";
 
-The next two lines are less interesting but here in order to personnalize paths were we store some default configurations.
+In order to personnalize paths were we store some default configurations. Those lines setup folders configurations for GUI and Font.
 
-Then, the first step into our game : how we go to StateScreenTitle.
+Then, the first step into our game : how we go to StateScreenTitle : 
 
+	navigateToState<StateScreenTitle>();
+
+This simple line is the common way to instantiate a (first !) game state and go for it. Until this line, the user doesn't see anything (or only the window, depending on what you do in the Game class).
+
+On really simple games, you can do everything without any state, but it quickly becomes unmanageable. Splitting your game in several states is a good practice to write better code (and respect the open closed principle).

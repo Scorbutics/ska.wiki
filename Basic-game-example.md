@@ -299,6 +299,16 @@ In the beforeLoad function, you are sure that you have the state ready !
 		m_scoreMaker = std::make_unique<PongBallGoalCollisionResponse>(m_entityManager, m_eventDispatcher, *m_cameraSystem, m_ball, m_enemyBar, blockA);
 	}
 
+There are 2 different types of system in the engine : logic and graphic. Except the function member to override, there is little difference between the two types.
+The thing to remember is that we first have to add the systems and THEN the entities to the world, because of the way of managing systems imposes that (it might changes later when improving the engine).
+We add various systems : 
+* GraphicSystem used to draw entities from the ECS
+* MovementSystem used to make entities move
+* CollisionSystem used to make entities collide
+* GravitySystem used to manage friction from moving (velocity)
+* InputSystem used to act on entities directly from the input (here, keyboard and mouse, remember ? :))
+* 
+
 Finally, we need to update the ai of the enemy bar : 
 
 	void StatePongGame::onEventUpdate(unsigned int) {

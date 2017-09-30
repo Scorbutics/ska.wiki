@@ -307,7 +307,8 @@ We add various systems :
 * CollisionSystem used to make entities collide
 * GravitySystem used to manage friction from moving (velocity)
 * InputSystem used to act on entities directly from the input (here, keyboard and mouse, remember ? :))
-* 
+
+You can also notice that we use the PongFactory by doing "PongFactory::createBoundaries". I'll explain that later (it just create the playground area).
 
 Finally, we need to update the ai of the enemy bar : 
 

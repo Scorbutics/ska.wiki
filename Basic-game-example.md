@@ -308,9 +308,13 @@ We add various systems :
 * GravitySystem used to manage friction from moving (velocity)
 * InputSystem used to act on entities directly from the input (here, keyboard and mouse, remember ? :))
 
-You can also notice that we use the PongFactory by doing "PongFactory::createBoundaries". I'll explain that later (it just create the playground area).
+You can also notice that we use the PongFactory by doing "createBoundaries", "createPongBallEntity" or "createPongBarEntity". I'll explain that later (it just creates the playground area).
 
-Finally, we need to update the ai of the enemy bar : 
+Lastly, we add an InputComponent to indicate that it's this entity to move.
+
+Let's look at the other function members.
+
+We need to update the ai of the enemy bar : 
 
 	void StatePongGame::onEventUpdate(unsigned int) {
 		m_ai.update(m_enemyBar, m_ball);
